@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Refrigeration Quiz</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f4; }
+  h1 { text-align: center; }
+  .question { background: #fff; padding: 15px; margin-bottom: 10px; border-radius: 5px; }
+  .options button { display: block; margin: 5px 0; padding: 10px; width: 100%; text-align: left; border: 1px solid #ccc; border-radius: 5px; background: #e9e9e9; cursor: pointer; }
+  .options button.correct { background: #4CAF50; color: #fff; }
+  .options button.wrong { background: #f44336; color: #fff; }
+  #score { font-size: 1.2em; margin-top: 20px; text-align: center; }
+</style>
+</head>
+<body>
+
+<h1>Interactive Refrigeration Quiz</h1>
+
+<div id="quiz"></div>
+<div id="score"></div>
+
+<script>
+// Questions Array
+const questions = [
+  {q: "What is the main function of the compressor?", options: ["Cool the air","Increase refrigerant pressure and move it","Store refrigerant","Remove moisture"], answer: 1},
+  {q: "What type of refrigerant should enter the compressor?", options: ["High pressure liquid","Low pressure liquid","Low pressure vapour","High pressure vapour"], answer: 2},
+  {q: "What happens to refrigerant pressure in the compressor?", options: ["It decreases","It stays the same","It increases","It becomes liquid"], answer: 2},
+  {q: "What happens to refrigerant temperature in the compressor?", options: ["It decreases","It stays the same","It increases","It freezes"], answer: 2},
+  {q: "What is a common function of compressor oil?", options: ["Carry heat","Lubricate moving parts","Dry refrigerant","Increase pressure"], answer: 1},
+  {q: "What is the main function of an expansion valve?", options: ["Increase pressure","Reduce pressure and control flow","Compress refrigerant","Store refrigerant"], answer: 1},
+  {q: "What does a TXV stand for?", options: ["Thermal expansion valve","Thermostatic expansion valve","Temperature exhaust valve","Transfer expansion valve"], answer: 1},
+  {q: "What does a TXV control?", options: ["Condenser pressure","Superheat at evaporator outlet","Compressor speed","Oil level"], answer: 1},
+  {q: "What is a capillary tube?", options: ["Variable expansion device","Fixed expansion device","Compressor part","Suction line control"], answer: 1},
+  {q: "After the expansion device, refrigerant is mainly:", options: ["High pressure liquid","Low pressure liquid/vapour mix","High pressure vapour","Low pressure vapour only"], answer: 1},
+  {q: "What is the main function of the evaporator?", options: ["Reject heat","Absorb heat","Increase pressure","Store refrigerant"], answer: 1},
+  {q: "What refrigerant state is mainly in the evaporator?", options: ["High pressure liquid","High pressure vapour","Low pressure liquid/vapour","Solid refrigerant"], answer: 2},
+  {q: "What happens to refrigerant in the evaporator?", options: ["It condenses","It freezes","It evaporates","It compresses"], answer: 2},
+  {q: "Why is airflow important over the evaporator?", options: ["To increase pressure","To help absorb heat","To dry refrigerant","To lubricate oil"], answer: 1},
+  {q: "What can happen if an evaporator gets too cold?", options: ["Condenser failure","Ice build-up","High head pressure","Oil overheating"], answer: 1},
+  {q: "What is the main function of the condenser?", options: ["Absorb heat","Reject heat","Increase pressure","Store refrigerant"], answer: 1},
+  {q: "What happens to refrigerant in the condenser?", options: ["It evaporates","It freezes","It condenses into liquid","It stays vapour"], answer: 2},
+  {q: "What refrigerant state leaves the condenser?", options: ["Low pressure vapour","High pressure liquid","Low pressure liquid","High pressure vapour"], answer: 1},
+  {q: "Why is airflow important over the condenser?", options: ["To add heat","To remove heat","To increase suction","To control oil"], answer: 1},
+  {q: "What can cause high head pressure in the condenser?", options: ["Dirty condenser coil","Low refrigerant charge","Cold ambient air","Low airflow in evaporator"], answer: 0},
+  {q: "What type of refrigerant flows in the suction line?", options: ["High pressure liquid","High pressure vapour","Low pressure vapour","Low pressure liquid"], answer: 2},
+  {q: "Why is suction line insulation used?", options: ["Increase pressure","Prevent heat gain and sweating","Make pipe stronger","Cool condenser"], answer: 1},
+  {q: "What is a suction accumulator used for?", options: ["Store liquid on high side","Prevent liquid entering compressor","Increase superheat","Control head pressure"], answer: 1},
+  {q: "What does a suction filter protect against?", options: ["High pressure","Dirt, debris and moisture","High temperature","Moisture only"], answer: 1},
+  {q: "What is a common suction line safety control?", options: ["High pressure switch","Low pressure switch","Oil separator","Liquid receiver"], answer: 1},
+  {q: "What type of refrigerant flows in the liquid line?", options: ["Low pressure vapour","Low pressure liquid","High pressure liquid","High pressure vapour"], answer: 2},
+  {q: "What is the purpose of a liquid receiver?", options: ["Compress refrigerant","Store liquid refrigerant","Remove moisture","Control suction pressure"], answer: 1},
+  {q: "What is the function of a filter drier?", options: ["Increase pressure","Remove dirt and moisture","Store oil","Control superheat"], answer: 1},
+  {q: "What does a sight glass show?", options: ["Pressure","Temperature","Refrigerant condition","Oil level only"], answer: 2},
+  {q: "What does subcooling relate to?", options: ["Vapour cooling","Liquid cooling below condensing temperature","Evaporator temperature","Suction pressure"], answer: 1},
+  {q: "What is the main function of an oil separator?", options: ["Remove moisture","Separate oil from discharge gas","Store refrigerant","Increase pressure"], answer: 1},
+  {q: "Where is an oil separator normally fitted?", options: ["Suction line","Liquid line","Discharge line","Expansion line"], answer: 2},
+  {q: "Why is oil returned to the compressor?", options: ["To cool refrigerant","To lubricate moving parts","To reduce pressure","To dry the system"], answer: 1},
+  {q: "What does EPRV stand for?", options: ["Evaporator Pressure Regulating Valve","Evaporator Pipe Return Valve","Expansion Pressure Relief Valve","Electronic Pressure Regulator Valve"], answer: 0},
+  {q: "Where is an EPRV normally fitted?", options: ["Liquid line before expansion","Suction line after evaporator","Discharge line","Oil line"], answer: 1},
+  {q: "What is the main function of an EPRV?", options: ["Increase head pressure","Control minimum evaporator pressure","Control liquid flow","Protect condenser"], answer: 1},
+  {q: "What does CPRV stand for?", options: ["Condenser Pressure Relief Valve","Crankcase Pressure Regulating Valve","Cooling Pressure Return Valve","Compressor Pressure Relief Valve"], answer: 1},
+  {q: "Where is a CPRV normally fitted?", options: ["Liquid line","Discharge line","Suction line before compressor","Oil separator line"], answer: 2},
+  {q: "What is the main function of a CPRV?", options: ["Protect compressor from high suction pressure","Control condenser temperature","Control liquid flow","Increase head pressure"], answer: 0},
+  {q: "What does ORI stand for?", options: ["Open on Rise of Inlet pressure","Open on Reduction of Inlet","Oil Return Inlet","Outlet Refrigerant Isolator"], answer: 0},
+  {q: "What does ORD stand for?", options: ["Open on Rise of Discharge","Open on Rise of Differential","Oil Return Device","Outlet Refrigerant Device"], answer: 1},
+  {q: "What is the main use of ORI and ORD valves?", options: ["Control evaporator temperature","Control head pressure in low ambient","Control oil level","Control suction superheat"], answer: 1},
+  {q: "What happens when ORI closes?", options: ["Reduces suction pressure","Allows condenser pressure to build","Reduces oil flow","Stops refrigerant flow"], answer: 1},
+  {q: "Where is an ORI valve usually fitted?", options: ["Liquid line","Condenser outlet","Discharge line","Evaporator outlet"], answer: 1},
+  {q: "Where is an ORD valve usually fitted?", options: ["Bypass from condenser to receiver","Suction to compressor","Liquid to evaporator","Oil return to separator"], answer: 0},
+  {q: "What component controls refrigerant flow into the evaporator?", options: ["Compressor","Expansion valve","Condenser","Oil separator"], answer: 1},
+  {q: "Which component prevents liquid refrigerant returning to compressor?", options: ["Receiver","Accumulator","Filter drier","ORI valve"], answer: 1},
+  {q: "Which valve protects the compressor during high load start-up?", options: ["EPRV","CPRV","ORD","Sight glass"], answer: 1},
+  {q: "Which line normally contains a filter drier?", options: ["Suction line","Discharge line","Liquid line","Oil line"], answer: 2},
+  {q: "Which component helps maintain correct condenser pressure in cold weather?", options: ["EPRV","CPRV","ORI/ORD valves","Accumulator"], answer: 2},
+  {q: "Which pipe connects the condenser to the expansion valve?", options: ["Expansion line","Suction line","Discharge line","Liquid line"], answer: 3},
+  {q: "Which pipe connects the compressor to condenser?", options: ["Expansion line","Suction line","Discharge line","Liquid line"], answer: 2},
+  {q: "Which pipe connects the evaporator to compressor?", options: ["Expansion line","Suction line","Discharge line","Liquid line"], answer: 1},
+  {q: "Which pipe connects the expansion valve to evaporator?", options: ["Expansion line","Suction line","Discharge line","Liquid line"], answer: 0},
+  {q: "Where should the expansion valve bulb be attached?", options: ["Expansion line","Suction line","Discharge line","Liquid line"], answer: 1}
+];
+
+// Generate Quiz
+const quizDiv = document.getElementById("quiz");
+questions.forEach((q, idx) => {
+  const div = document.createElement("div");
+  div.classList.add("question");
+  div.innerHTML = `<strong>Q${idx+1}:</strong> ${q.q}<div class="options"></div>`;
+  const optionsDiv = div.querySelector(".options");
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.addEventListener("click", () => checkAnswer(btn, i, q.answer));
+    optionsDiv.appendChild(btn);
+  });
+  quizDiv.appendChild(div);
+});
+
+let score = 0;
+function checkAnswer(btn, selected, correct) {
+  if (selected === correct) {
+    btn.classList.add("correct");
+    score++;
+  } else {
+    btn.classList.add("wrong");
+    // Highlight correct button
+    btn.parentElement.children[correct].classList.add("correct");
+  }
+  // Disable all buttons
+  Array.from(btn.parentElement.children).forEach(b => b.disabled = true);
+  document.getElementById("score").textContent = `Score: ${score} / ${questions.length}`;
+}
+</script>
+
+</body>
+</html>
